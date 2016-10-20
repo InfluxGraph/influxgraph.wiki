@@ -1,0 +1,119 @@
+Graphite template configuration for `Telegraf's <https://www.influxdata.com/time-series-platform/telegraf>`_ default configuration.
+
+.. contents::
+
+Template Configuration
+========================
+
+::
+
+  influxdb:
+    db: telegraf
+    templates:
+      # Default telegraf agent measurement types 
+      - "*.diskio. host.measurement.name.field*"
+      - "*.disk. host.measurement.path.fstype.field*"
+      - "*.cpu. host.measurement.cpu.field*"
+      - host.measurement.field*
+
+Example Graphs
+===============
+
+CPU Usage
+-----------
+
+.. image:: https://gist.githubusercontent.com/pkittenis/767dafb970bbc53d80e58ad5fbbab755/raw/15d1e1bb039d13fd3d05eebeed339366019c7831/cpu_usage.png
+
+Disk Used/Free
+-----------------
+
+.. image:: https://gist.githubusercontent.com/pkittenis/767dafb970bbc53d80e58ad5fbbab755/raw/15d1e1bb039d13fd3d05eebeed339366019c7831/disk_query.png
+
+DiskIO bytes
+-------------
+
+.. image:: https://gist.githubusercontent.com/pkittenis/767dafb970bbc53d80e58ad5fbbab755/raw/15d1e1bb039d13fd3d05eebeed339366019c7831/diskio_bytes.png
+
+Kernel Context Switches derivative
+------------------------------------
+
+.. image:: https://gist.githubusercontent.com/pkittenis/767dafb970bbc53d80e58ad5fbbab755/raw/15d1e1bb039d13fd3d05eebeed339366019c7831/kernel_ctx_switch.png
+
+Example Metrics Find Output
+============================
+
+These templates will produce Graphite metric hierarchy such as:
+
+Disk
+-----
+
+Query: `metrics/find?query=*.disk.*.*.{free,used}`
+
+Output::
+  
+  [
+    {
+        "allowChildren": 0,
+        "expandable": 0,
+        "id": "*.disk.*.*.free",
+        "leaf": 1,
+        "text": "free"
+    },
+    {
+        "allowChildren": 0,
+        "expandable": 0,
+        "id": "*.disk.*.*.inodes_free",
+        "leaf": 1,
+        "text": "inodes_free"
+    },
+  <..>
+
+CPU
+-----
+
+Query: `http://localhost:5000/metrics/find?query=*.cpu.*.*`
+
+Output::
+
+  [
+    {
+        "allowChildren": 0,
+        "expandable": 0,
+        "id": "*.cpu.*.usage_guest",
+        "leaf": 1,
+        "text": "usage_guest"
+    },
+    {
+        "allowChildren": 0,
+        "expandable": 0,
+        "id": "*.cpu.*.usage_guest_nice",
+        "leaf": 1,
+        "text": "usage_guest_nice"
+    },
+  <..>
+
+DiskIO
+-------
+
+Query: `http://localhost:5000/metrics/find?query=*.diskio.*.*`
+
+Output::
+
+  [
+    {
+        "allowChildren": 0,
+        "expandable": 0,
+        "id": "*.diskio.*.io_time",
+        "leaf": 1,
+        "text": "io_time"
+    },
+    {
+        "allowChildren": 0,
+        "expandable": 0,
+        "id": "*.diskio.*.read_bytes",
+        "leaf": 1,
+        "text": "read_bytes"
+    },
+  <..>
+
+And so on for all other measurements Telegraf gathers by default on `posix` systems such as `mem`, `processes`, `swap`, `system` and `kernel`.
